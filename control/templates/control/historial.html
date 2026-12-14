@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historial de reacciones</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f8;font-family:Arial,sans-serif;color:#123866}.shell{max-width:1500px;margin:auto;padding:10px}.title{background:linear-gradient(#1689db,#0864b2);color:#fff;border-radius:13px;text-align:center;font-size:42px;font-weight:800;padding:10px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.tab{padding:12px;border-radius:8px;text-align:center;font-size:25px;font-weight:800;text-decoration:none}.active{background:#0874d1;color:white}.inactive{background:#e7edf3;color:#183c68;border:1px solid #aebdca}.card{background:#fff;border:1px solid #cbd8e6;border-radius:12px;padding:15px;margin-top:12px;overflow:auto}h2{margin:4px 0 12px}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th{background:#123866;color:#fff;padding:9px}td{border:1px solid #cbd8e6;padding:8px;text-align:center}tr:nth-child(even){background:#f3f7fa}.badge{font-weight:800}.running{color:#15942c}.done{color:#31516e}@media(max-width:700px){.tabs{grid-template-columns:1fr}.title{font-size:29px}.tab{font-size:19px}}
+</style>
+</head>
+<body><main class="shell">
+<header class="title">Control de planta móvil</header>
+<nav class="tabs"><a class="tab inactive" href="/">CONTROL DE PLANTA</a><a class="tab active" href="/historial/">▣ HISTORIAL DE REACCIONES</a></nav>
+<section class="card"><h2>Reacciones registradas</h2><table><thead><tr><th>ID</th><th>Inicio</th><th>Fin</th><th>Duración</th><th>Frecuencia</th><th>Duty</th><th>Finalización</th><th>Estado</th></tr></thead><tbody>
+{% for r in reacciones %}<tr><td>{{ r.id }}</td><td>{{ r.inicio|date:"l d/m/Y H:i:s" }}</td><td>{{ r.fin|date:"d/m/Y H:i:s"|default:"—" }}</td><td><span class="duration" data-seconds="{{ r.duracion_segundos }}">{{ r.duracion_segundos }} s</span></td><td>{{ r.frecuencia_hz }} Hz</td><td>{{ r.duty }} %</td><td>{{ r.motivo_fin|default:"—" }}</td><td class="badge {% if r.estado == 'ACTIVA' %}running{% else %}done{% endif %}">{{ r.estado }}</td></tr>{% empty %}<tr><td colspan="8">Aún no existen reacciones registradas.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>Últimas mediciones</h2><table><thead><tr><th>ID</th><th>Fecha</th><th>Frecuencia</th><th>Corriente</th><th>Duty actual</th><th>Duty objetivo</th><th>PWM</th><th>Alarma</th></tr></thead><tbody>
+{% for m in mediciones %}<tr><td>{{ m.id }}</td><td>{{ m.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ m.frecuencia_hz|default:"—" }}</td><td>{{ m.corriente_a|default:"—" }} A</td><td>{{ m.duty_actual|default:"—" }} %</td><td>{{ m.duty_objetivo|default:"—" }} %</td><td>{{ m.pwm_estado|default:"—" }}</td><td>{{ m.alarma|default:"—" }}</td></tr>{% empty %}<tr><td colspan="8">Aún no hay mediciones.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>Últimos eventos</h2><table><thead><tr><th>ID</th><th>Fecha</th><th>Evento</th><th>Comando</th><th>Duty</th><th>Estado</th><th>Mensaje</th></tr></thead><tbody>
+{% for e in eventos %}<tr><td>{{ e.id }}</td><td>{{ e.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ e.evento }}</td><td>{{ e.comando|default:"—" }}</td><td>{{ e.duty|default:"—" }}</td><td>{{ e.relay_estado|default:"—" }}</td><td>{{ e.mensaje|default:"—" }}</td></tr>{% empty %}<tr><td colspan="7">Aún no hay eventos.</td></tr>{% endfor %}
+</tbody></table></section>
+</main><script>document.querySelectorAll('.duration').forEach(e=>{const n=Number(e.dataset.seconds)||0;e.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')})</script></body>
+</html>

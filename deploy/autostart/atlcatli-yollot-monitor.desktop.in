@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AtlCalTli-yollot Monitor
+Comment=Monitor local del reactor
+Exec=env @@APP_DIR@@/.venv/bin/python @@APP_DIR@@/monitor_yollot.py
+Path=@@APP_DIR@@
+Terminal=false
+X-GNOME-Autostart-enabled=true
+StartupNotify=false

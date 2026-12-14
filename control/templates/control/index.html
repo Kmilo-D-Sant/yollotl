@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de planta móvil</title>
+<style>
+:root{--blue:#0874c9;--dark:#123866;--green:#18ad32;--red:#df2529;--gray:#727b86;--line:#cbd8e6;--bg:#edf3f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#102f55}
+.shell{max-width:1600px;margin:auto;padding:10px}.title{background:linear-gradient(180deg,#1689db,#0864b2);color:#fff;border-radius:13px;text-align:center;font-size:clamp(26px,3vw,48px);font-weight:800;padding:10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.tab{padding:12px;border-radius:8px;text-align:center;font-size:clamp(18px,2vw,30px);font-weight:800;text-decoration:none}.tab.active{background:#0874d1;color:#fff}.tab.inactive{background:#e7edf3;color:#183c68;border:1px solid #aebdca}
+.datebar{text-align:right;font-weight:700;padding:2px 8px 8px}.layout{display:grid;grid-template-columns:330px 1fr;gap:12px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.control h2{font-size:34px;margin:0 0 8px}.timer{background:#d8efff;border:2px solid #83c8f4;border-radius:12px;text-align:center;padding:9px}.timer-title{font-size:20px;font-weight:800}.timer-value{font-size:64px;line-height:1;font-weight:800;color:#063d83}.timer-unit{font-weight:700}
+label{display:block;font-size:20px;font-weight:800;margin-top:16px}input{width:100%;font-size:24px;padding:10px;border:2px solid #b9c7d5;border-radius:8px;margin-top:5px}.action{width:100%;border:0;border-radius:8px;padding:13px;margin-top:10px;color:#fff;font-size:18px;font-weight:800;cursor:pointer}.freq,.start{background:var(--green)}.stop,.safe{background:var(--red)}.status{min-height:45px;margin-top:12px;padding:10px;border-radius:8px;background:#e3eaf1;text-align:center;font-weight:700;color:#334d68}
+.telemetry-grid{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:8px;margin-bottom:10px}.telemetry-card{background:#f4f8fb;border:1px solid var(--line);border-radius:9px;padding:12px}.telemetry-title{font-size:16px;font-weight:800}.telemetry-value{font-size:24px;font-weight:800;color:#075da5;margin-top:6px}.telemetry-detail{font-size:13px;color:#597086;margin-top:4px}.relay-grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:8px}.relay-card{background:#f4f8fb;border:1px solid var(--line);border-radius:9px;text-align:center;padding:8px;min-height:150px}.relay-name{min-height:43px;font-weight:800;font-size:15px}.relay-meta{font-size:11px;color:#597086}.relay-button{width:78px;height:66px;margin:5px auto;border:0;border-radius:9px;color:#fff;font-size:36px;font-weight:bold;display:block;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}.relay-button.on{background:var(--green)}.relay-button.off{background:var(--red)}.relay-button.disabled,.relay-button.pending{background:var(--gray);cursor:not-allowed}.relay-state{font-size:13px;font-weight:800}
+.energy-panel{margin:14px 0 0;background:#f4f8fb;border:1px solid var(--line);border-radius:9px;padding:10px}.energy-panel h3{margin:0 0 8px;font-size:20px}.energy-controls{display:grid;grid-template-columns:1fr;gap:8px;align-items:stretch}.energy-controls label{font-size:14px;margin:0}.energy-controls input{font-size:16px;padding:9px}.energy-button{width:100%;border:0;border-radius:7px;padding:11px 8px;color:#fff;font-weight:800;cursor:pointer}.energy-button:disabled{opacity:.5;cursor:not-allowed}.energy-start{background:var(--green)}.energy-end{background:var(--red)}.energy-status{margin:9px 0 3px;font-size:13px;font-weight:700}.energy-now{font-size:22px;color:#075da5;font-weight:800}.energy-table{width:100%;min-width:520px;border-collapse:collapse;margin-top:8px;font-size:12px}.energy-table th,.energy-table td{border-bottom:1px solid var(--line);padding:6px;text-align:left}.energy-table th{color:#34536f}
+.valve-controls{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}.valve-button{border:0;border-radius:7px;padding:10px 12px;color:#fff;font-weight:800;cursor:pointer}.valve-open{background:var(--green)}.valve-close{background:#d88400}.valve-stop{background:var(--red)}
+.diagram{margin:8px 0;background:linear-gradient(#fff,#f6fbff);border-radius:10px;overflow:hidden}.diagram svg{display:block;width:100%;height:auto;max-height:400px}.water{fill:#70cbed;fill-opacity:.65}.tank{fill:#e6edf3;stroke:#526b7d;stroke-width:4}.pipe{fill:none;stroke:#0788dc;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.flow{fill:#0788dc}.machine{fill:#176daf;stroke:#0b416d;stroke-width:3}.tag{fill:#075da5}.tagtext{fill:#fff;font-weight:700;font-size:14px;text-anchor:middle}.smalltext{fill:#143c61;font-weight:700;font-size:13px;text-anchor:middle}.bubble{fill:#fff;opacity:.9}.footer-relays{margin-top:8px}.legend{font-size:13px;text-align:center;margin:7px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 12px}.dot.green{background:var(--green)}.dot.red{background:var(--red)}.dot.gray{background:var(--gray)}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.relay-grid{grid-template-columns:repeat(2,1fr)}.diagram svg{min-width:900px}.diagram{overflow-x:auto}}@media(max-width:600px){.telemetry-grid{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}.relay-grid{grid-template-columns:1fr 1fr}.energy-controls{grid-template-columns:1fr}.shell{padding:5px}.timer-value{font-size:52px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="title">Control de planta móvil</header>
+  <nav class="tabs">
+    <a class="tab active" href="/">CONTROL DE PLANTA</a>
+    <a class="tab inactive" href="/historial/">▣ HISTORIAL DE REACCIONES</a>
+  </nav>
+  <div id="fecha" class="datebar">—</div>
+  <section class="layout">
+    <aside class="panel control">
+      <h2>PWM</h2>
+      <div class="timer">
+        <div class="timer-title">TIEMPO DE REACCIÓN</div>
+        <div id="cronometro" class="timer-value">00:00</div>
+        <div class="timer-unit">min : seg</div>
+      </div>
+      <label for="frecuencia">Frecuencia PWM (Hz)</label>
+      <input id="frecuencia" type="number" min="1000" max="20000" step="1" value="{{ frecuencia }}">
+      <button class="action freq" onclick="fijarFrecuencia()">FIJAR FRECUENCIA PWM</button>
+      <label for="duty">Duty objetivo (%)</label>
+      <input id="duty" type="number" min="0" max="80" step="0.1" value="{{ duty_actual }}">
+      <button class="action start" onclick="iniciarPWM()">APLICAR DUTY / ACTIVAR PWM</button>
+      <button class="action stop" onclick="detenerPWM()">STOP PWM</button>
+      <button class="action safe" onclick="apagadoSeguro()">APAGADO SEGURO</button>
+      <div id="estado" class="status">Sistema listo</div>
+      <section class="energy-panel" aria-label="Registro de consumo eléctrico">
+        <h3>REGISTRO DE CONSUMO ELÉCTRICO</h3>
+        <div class="energy-controls">
+          <label for="consumo-nombre">Nombre del periodo (opcional)
+            <input id="consumo-nombre" type="text" maxlength="80" placeholder="Ej. Prueba del reactor">
+          </label>
+          <button id="consumo-iniciar" class="energy-button energy-start" onclick="accionConsumo('iniciar')">INICIAR CONTEO</button>
+          <button id="consumo-terminar" class="energy-button energy-end" onclick="accionConsumo('terminar')">TERMINAR Y GUARDAR</button>
+        </div>
+        <div id="consumo-estado" class="energy-status">Consultando medidor…</div>
+        <div id="consumo-actual" class="energy-now">— kWh</div>
+        <div class="telemetry-detail">El consumo del intervalo se calcula con el contador acumulado de energía importada del medidor.</div>
+        <div style="overflow-x:auto">
+          <table class="energy-table">
+            <thead><tr><th>Periodo</th><th>Inicio</th><th>Fin</th><th>Consumo</th></tr></thead>
+            <tbody id="consumo-historial"><tr><td colspan="4">Aún no hay periodos guardados.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+
+    <section class="panel">
+      <div class="relay-grid">
+      {% for salida in salidas_rs485|slice:":5" %}
+        {% if not salida.hidden %}
+        <article class="relay-card">
+          <div class="relay-name">{{ salida.label|upper }}</div>
+          <div class="relay-meta">Módulo {{ salida.address }} · CH{{ salida.channel }}</div>
+          {% if salida.kind == "valve" %}
+          <div class="valve-controls">
+            <button class="valve-button valve-open" onclick="controlarValvula('OPEN')">ABRIR</button>
+            <button class="valve-button valve-close" onclick="controlarValvula('CLOSE')">CERRAR</button>
+            <button class="valve-button valve-stop" onclick="controlarValvula('STOP')">PARAR</button>
+          </div>
+          <div id="valve-state" class="relay-state">Estado de válvula: —</div>
+          <div class="relay-meta">ABRIR: CH3 · CERRAR: CH4</div>
+          {% else %}
+          <button id="relay-{{ salida.key }}" class="relay-button {% if salida.disabled %}disabled{% else %}off{% endif %}" data-key="{{ salida.key }}" data-address="{{ salida.address }}" data-channel="{{ salida.channel }}" data-disabled="{{ salida.disabled|yesno:'true,false' }}" onclick="toggleRelay(this)" {% if salida.disabled %}disabled{% endif %}>⏻</button>
+          <div id="state-{{ salida.key }}" class="relay-state">{% if salida.disabled %}DESHABILITADO{% else %}APAGADO{% endif %}</div>
+          {% endif %}
+        </article>
+        {% endif %}
+      {% endfor %}
+      </div>
+
+      <section class="telemetry-grid" aria-label="Lecturas de nivel y energía">
+        <article class="telemetry-card">
+          <div class="telemetry-title">NIVEL DEL REACTOR</div>
+          <div id="nivel-valor" class="telemetry-value">Sin lectura</div>
+          <div id="nivel-detalle" class="telemetry-detail">Distancia del sensor a la superficie</div>
+        </article>
+        <article class="telemetry-card">
+          <div class="telemetry-title">MEDIDOR TRIFÁSICO</div>
+          <div id="potencia-valor" class="telemetry-value">Sin lectura</div>
+          <div id="potencia-detalle" class="telemetry-detail">Esperando respuesta RS‑485</div>
+        </article>
+      </section>
+      <div class="diagram">
+      <svg viewBox="0 0 1200 430" role="img" aria-label="Flujo de tratamiento de la planta móvil">
+        <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="flow" d="M0 0L8 4L0 8Z"/></marker></defs>
+        <!-- Cárcamo exterior y trituradora -->
+        <path class="tank" d="M15 190H175V390H15Z"/><rect class="water" x="20" y="245" width="150" height="140"/><rect class="machine" x="73" y="300" width="43" height="65" rx="8"/>
+        <rect class="tag" x="24" y="365" width="142" height="26" rx="4"/><text class="tagtext" x="95" y="383">CÁRCAMO EXTERIOR</text>
+        <path class="pipe" marker-end="url(#arrow)" d="M95 300V120H260"/>
+
+        <!-- Reactor y caída correcta al depósito inferior -->
+        <rect class="tank" x="255" y="70" width="235" height="205" rx="18"/><rect class="water" x="263" y="128" width="219" height="139"/>
+        <rect class="tag" x="322" y="155" width="105" height="28" rx="4"/><text class="tagtext" x="374" y="174">REACTOR</text>
+        <rect class="tank" x="245" y="280" width="255" height="110"/><rect class="water" x="252" y="312" width="241" height="71"/>
+        <path class="pipe" marker-end="url(#arrow)" d="M374 275V322"/>
+        <text class="smalltext" x="372" y="301">DEPÓSITO DEL REACTOR</text>
+        <rect class="machine" x="338" y="337" width="68" height="34" rx="8"/>
+        <text class="smalltext" x="371" y="407">BOMBA PREFILTRO · ALIMENTA DAF</text>
+
+        <!-- La única entrada al DAF viene de la bomba inferior -->
+        <path class="pipe" marker-end="url(#arrow)" d="M405 352H525V165H570"/>
+        <path class="tank" d="M570 105H735V230L690 275H615L570 230Z"/><path class="water" d="M578 145H727V224L686 266H620L578 224Z"/>
+        <rect class="tag" x="625" y="174" width="58" height="29" rx="4"/><text class="tagtext" x="654" y="194">DAF</text>
+
+        <!-- Caída desde DAF a depósito sin lodos -->
+        <path class="pipe" marker-end="url(#arrow)" d="M654 275V305"/>
+        <rect class="tank" x="545" y="305" width="285" height="85"/><rect class="water" x="552" y="330" width="271" height="53"/>
+        <text class="smalltext" x="687" y="325">DEPÓSITO DE AGUA PREFILTRO SIN LODOS</text>
+        <circle class="bubble" cx="620" cy="363" r="5"/><circle class="bubble" cx="638" cy="348" r="4"/><circle class="bubble" cx="653" cy="370" r="6"/><circle class="bubble" cx="670" cy="351" r="4"/>
+        <text class="smalltext" x="636" y="408">BURBUJEO DE OZONO</text><rect class="machine" x="765" y="344" width="38" height="38" rx="7"/>
+        <text class="smalltext" x="782" y="407">BOMBA PARA LLENAR EL DAF</text>
+
+        <!-- UV y cuatro filtros -->
+        <path class="pipe" marker-end="url(#arrow)" d="M803 361H875"/><rect class="tank" x="875" y="330" width="120" height="55" rx="24"/><rect class="tag" x="908" y="342" width="55" height="27" rx="4"/><text class="tagtext" x="936" y="361">UV</text>
+        <path class="pipe" marker-end="url(#arrow)" d="M995 357H1040V278H1180"/>
+        <g><rect class="tank" x="1030" y="275" width="35" height="110" rx="16"/><rect class="tank" x="1072" y="275" width="35" height="110" rx="16"/><rect class="tank" x="1114" y="275" width="35" height="110" rx="16"/><rect class="tank" x="1156" y="275" width="35" height="110" rx="16"/></g>
+        <rect class="tag" x="1065" y="235" width="95" height="28" rx="4"/><text class="tagtext" x="1112" y="254">4 FILTROS</text>
+      </svg>
+      </div>
+
+      <div class="relay-grid footer-relays">
+      {% for salida in salidas_rs485|slice:"5:" %}
+        {% if not salida.hidden %}
+        <article class="relay-card">
+          <div class="relay-name">{{ salida.label|upper }}</div>
+          <div class="relay-meta">Módulo {{ salida.address }} · CH{{ salida.channel }}</div>
+          <button id="relay-{{ salida.key }}" class="relay-button {% if salida.disabled %}disabled{% else %}off{% endif %}" data-key="{{ salida.key }}" data-address="{{ salida.address }}" data-channel="{{ salida.channel }}" data-disabled="{{ salida.disabled|yesno:'true,false' }}" onclick="toggleRelay(this)" {% if salida.disabled %}disabled{% endif %}>⏻</button>
+          <div id="state-{{ salida.key }}" class="relay-state">{% if salida.disabled %}DESHABILITADO{% else %}APAGADO{% endif %}</div>
+        </article>
+        {% endif %}
+      {% endfor %}
+      </div>
+      <div class="legend"><span class="dot green"></span>Encendido <span class="dot red"></span>Apagado <span class="dot gray"></span>Deshabilitado temporalmente</div>
+    </section>
+  </section>
+</main>
+{{ estados_salidas|json_script:"estados-iniciales" }}
+<script>
+let reactionSeconds={{ segundos_reaccion|default:0 }};let reactionActive={{ reaccion_activa|yesno:'true,false' }};
+let outputStates=JSON.parse(document.getElementById('estados-iniciales').textContent);
+const statusBox=document.getElementById('estado');
+function formatTime(total){total=Math.max(0,Number(total)||0);const m=Math.floor(total/60);const s=total%60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function renderTimer(){document.getElementById('cronometro').textContent=formatTime(reactionSeconds)}
+setInterval(()=>{if(reactionActive){reactionSeconds++;renderTimer()}},1000);renderTimer();
+function renderDate(){document.getElementById('fecha').textContent=new Intl.DateTimeFormat('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}renderDate();setInterval(renderDate,1000);
+function setRelayVisual(key,state){const b=document.getElementById('relay-'+key),t=document.getElementById('state-'+key);if(!b||!t)return;b.classList.remove('on','off','pending');if(state==='DISABLED'){b.classList.add('disabled');t.textContent='DESHABILITADO';return}b.classList.remove('disabled');b.classList.add(state==='ON'?'on':'off');t.textContent=state==='ON'?'ENCENDIDO':'APAGADO';outputStates[key]=state}
+Object.entries(outputStates).forEach(([key,state])=>setRelayVisual(key,state));
+async function command(payload){statusBox.textContent='Enviando orden…';try{const r=await fetch('/api/comando/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json();if(!data.ok)throw new Error(data.error||'Orden rechazada');statusBox.textContent=data.mensaje||'Orden enviada';return true}catch(e){statusBox.textContent='ERROR: '+e.message;return false}}
+async function fijarFrecuencia(){const freq=Number(document.getElementById('frecuencia').value);await command({cmd:'SET_FREQ',freq})}
+async function iniciarPWM(){const duty=Number(document.getElementById('duty').value),freq=Number(document.getElementById('frecuencia').value);if(!await command({cmd:'SET_FREQ',freq}))return;if(await command({cmd:'START',duty,freq})){if(!reactionActive)reactionSeconds=0;reactionActive=true;renderTimer()}}
+async function detenerPWM(){if(await command({cmd:'STOP'})){reactionActive=false}}
+async function apagadoSeguro(){if(!confirm('¿Detener PWM y apagar todas las salidas configuradas de ambos módulos?'))return;if(await command({cmd:'SAFE_OFF'})){reactionActive=false;Object.keys(outputStates).forEach(k=>{if(outputStates[k]!=='DISABLED')setRelayVisual(k,'OFF')})}}
+async function toggleRelay(button){if(button.dataset.disabled==='true')return;const key=button.dataset.key;const next=outputStates[key]==='ON'?'OFF':'ON';button.classList.remove('on','off');button.classList.add('pending');document.getElementById('state-'+key).textContent='CAMBIANDO…';const ok=await command({cmd:'OUTPUT',address:Number(button.dataset.address),channel:Number(button.dataset.channel),state:next});if(ok){setTimeout(actualizarEstado,900)}else{setRelayVisual(key,outputStates[key]||'OFF')}}
+async function controlarValvula(direction){const state=document.getElementById('valve-state');state.textContent=direction==='OPEN'?'Enviando orden de abrir…':direction==='CLOSE'?'Enviando orden de cerrar…':'Enviando orden de parar…';if(await command({cmd:'VALVE',direction})){setTimeout(actualizarEstado,900)}}
+function actualizarEstadoValvula(salidas){const state=document.getElementById('valve-state');if(!state)return;const abrir=salidas.m1c3,cerrar=salidas.m1c4;if(abrir==='ON'&&cerrar==='ON')state.textContent='ERROR: CH3 y CH4 aparecen activos';else if(abrir==='ON')state.textContent='Orden de ABRIR activa · CH3';else if(cerrar==='ON')state.textContent='Orden de CERRAR activa · CH4';else if(abrir==='OFF'&&cerrar==='OFF')state.textContent='Ambas salidas apagadas';else state.textContent='Estado sin confirmar'}
+async function actualizarEstado(){try{const r=await fetch('/api/estado/');const data=await r.json();if(!data.ok)return;Object.entries(data.salidas).forEach(([k,v])=>setRelayVisual(k,v));actualizarEstadoValvula(data.salidas);if(data.reaccion){reactionActive=data.reaccion.activa;if(reactionActive)reactionSeconds=data.reaccion.segundos;renderTimer()}}catch(e){console.log(e)}}
+setInterval(actualizarEstado,5000);
+async function actualizarTelemetria(){try{const r=await fetch('/api/telemetria/');const d=await r.json();const n=d.nivel,p=d.potencia;if(n){document.getElementById('nivel-valor').textContent=n.ok?Number(n.DIST_CM).toFixed(1)+' cm':'Sin eco';document.getElementById('nivel-detalle').textContent='Última lectura: '+new Date(n.fecha).toLocaleTimeString('es-MX')}if(p){document.getElementById('potencia-valor').textContent=p.ok===false?'Error RS‑485':Number(p.W_total).toFixed(0)+' W';document.getElementById('potencia-detalle').textContent=p.ok===false?p.error:('V línea-línea V12/V23/V31: '+Number(p.V12).toFixed(0)+' / '+Number(p.V23).toFixed(0)+' / '+Number(p.V31).toFixed(0)+' V · I1/I2/I3: '+Number(p.I1).toFixed(1)+' / '+Number(p.I2).toFixed(1)+' / '+Number(p.I3).toFixed(1)+' A · '+Number(p.frecuencia_hz).toFixed(1)+' Hz')}}catch(e){document.getElementById('potencia-detalle').textContent='No se pudo consultar la telemetría'}}
+actualizarTelemetria();setInterval(actualizarTelemetria,3000);
+function fechaConsumo(valor){if(!valor)return '—';const d=new Date(valor);return Number.isNaN(d.getTime())?'—':d.toLocaleString('es-MX')}
+function renderConsumo(data){const activo=data.activo,estado=document.getElementById('consumo-estado'),valor=document.getElementById('consumo-actual');document.getElementById('consumo-iniciar').disabled=!!activo;document.getElementById('consumo-terminar').disabled=!activo;if(activo){estado.textContent='Conteo activo: '+(activo.nombre||'sin nombre')+' · iniciado '+fechaConsumo(activo.inicio);valor.textContent=activo.consumo_actual_kWh===null?'Esperando lectura nueva del medidor':Number(activo.consumo_actual_kWh).toFixed(4)+' kWh'}else{estado.textContent=data.error_medidor?'Sin conteo activo · '+data.error_medidor:'Sin conteo activo · lectura acumulada del medidor: '+(data.lectura_actual_kWh===null?'—':Number(data.lectura_actual_kWh).toFixed(3)+' kWh');valor.textContent='— kWh'}const body=document.getElementById('consumo-historial');body.replaceChildren();if(!data.historial||!data.historial.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='Aún no hay periodos guardados.';tr.appendChild(td);body.appendChild(tr);return}data.historial.forEach(item=>{const tr=document.createElement('tr');[item.nombre||'Conteo',fechaConsumo(item.inicio),fechaConsumo(item.fin),Number(item.consumo_kWh||0).toFixed(4)+' kWh'].forEach(text=>{const td=document.createElement('td');td.textContent=text;tr.appendChild(td)});body.appendChild(tr)})}
+async function actualizarConsumo(){try{const r=await fetch('/api/consumo/'),data=await r.json();if(data.ok)renderConsumo(data)}catch(e){document.getElementById('consumo-estado').textContent='No se pudo consultar el registro de consumo'}}
+async function accionConsumo(accion){const button=document.getElementById(accion==='iniciar'?'consumo-iniciar':'consumo-terminar');button.disabled=true;try{const r=await fetch('/api/consumo/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accion,nombre:document.getElementById('consumo-nombre').value})}),data=await r.json();if(!data.ok)throw new Error(data.error||'No se pudo guardar el conteo');statusBox.textContent=data.mensaje;renderConsumo(data);if(accion==='terminar')document.getElementById('consumo-nombre').value=''}catch(e){statusBox.textContent='ERROR: '+e.message;actualizarConsumo()}finally{actualizarConsumo()}}
+actualizarConsumo();setInterval(actualizarConsumo,3000);
+
+</script>
+</body>
+</html>
